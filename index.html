@@ -224,6 +224,8 @@ footer{margin-left:var(--rail);padding:34px clamp(22px,5vw,64px) 86px;border-top
 .strip img:hover{opacity:.9}
 .foot-note{font:400 13px/1.8 var(--sans);color:#848c9a;max-width:76ch}
 .foot-note a{color:#9aa1af}
+.ai-note{font:400 12.5px/1.75 var(--sans);color:#6d7585;max-width:76ch;margin:14px 0 0;
+  padding-top:14px;border-top:1px solid #1d2330}
 
 @media (max-width:900px){
   :root{--rail:0px}
@@ -425,7 +427,10 @@ var foot = el("footer", null,
   '</div>'+
   '<p class="foot-note">Happy holidays from all of us at the Arts &amp; Business Council of Greater '+
   'Boston. Art by Jill McEvoy. Photography credited per panel. '+
-  '<a href="https://artsandbusinesscouncil.org">artsandbusinesscouncil.org</a></p>');
+  '<a href="https://artsandbusinesscouncil.org">artsandbusinesscouncil.org</a></p>'+
+  '<p class="ai-note">A&amp;BC is committed to transparency about its use of AI. This webpage was '+
+  'coded and tested by Claude, which adapted the copy for the screen from words, impact data, '+
+  'photography and artwork prepared by humans.</p>');
 document.body.insertBefore(foot, document.querySelector(".hud"));
 
 /* ================= painting light onto a drawing =================
