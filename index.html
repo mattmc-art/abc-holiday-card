@@ -104,6 +104,39 @@ body{margin:0;background:var(--night);color:var(--ink);font-family:var(--sans);
 }
 
 /* the disclosure sheet */
+/* the give tray: a panel on the right at desk, a sheet up from the bottom on a phone.
+   Deliberately NOT modal -- the page shifts over rather than being covered, so the card
+   is still there behind the form. */
+.drawer{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(460px,100%);
+  display:flex;flex-direction:column;background:#F6F1E6;color:#1b1530;
+  box-shadow:-20px 0 60px rgba(0,0,0,.5);transform:translateX(105%);
+  transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-right:env(safe-area-inset-right,0px)}
+.drawer.open{transform:none}
+.drawer .dh{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 16px 12px 20px;border-bottom:1px solid #e0d6c0}
+.drawer .dh b{font-weight:800;font-size:17px;line-height:1.2}
+.drawer .dh span{display:block;font-size:12px;color:#54506b;font-weight:500;margin-top:3px}
+.drawer .x{border:1px solid #a89d84;background:#fff;color:#1b1530;padding:10px 15px;
+  border-radius:999px;font:800 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer}
+.drawer .x:hover{border-color:#6f6652}
+.drawer iframe{flex:1;width:100%;border:0;background:#fff}
+.drawer .df{padding:9px 16px 11px;font-size:12px;color:#54506b;border-top:1px solid #e0d6c0}
+.drawer .df a{color:#2f2756}
+@media (min-width:900px){
+  body{transition:padding .45s}
+  body.giving{padding-right:460px}
+  body.giving .hud,body.giving .topbar{right:460px}
+}
+@media (max-width:760px){
+  .drawer{top:auto;left:0;width:100%;height:62vh;height:62dvh;border-radius:16px 16px 0 0;
+    transform:translateY(105%);box-shadow:0 -20px 60px rgba(0,0,0,.55);
+    padding-left:env(safe-area-inset-left,0px)}
+  .drawer .grab{width:44px;height:5px;border-radius:3px;background:#cfc4a8;margin:9px auto 2px}
+}
+@media (min-width:761px){ .drawer .grab{display:none} }
 .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
   padding:24px;background:rgba(6,8,12,.78)}
 .sheet[hidden]{display:none}
@@ -290,7 +323,7 @@ footer{margin-left:var(--rail);padding:34px clamp(22px,5vw,64px) 86px;border-top
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .route,.route .live,.route .car,.route .pin circle,.route .ring,
-  .halo,.prog figure img,.brushhint{transition:none !important;animation:none !important}
+  .halo,.prog figure img,.brushhint,.drawer,body{transition:none !important;animation:none !important}
   .cap .mark,.cap .k,.cap h2,.cap p,.beat .k,.beat h2,.beat p,.beat .punch,.beat .mark,
   .prog,.tally h2 b,.tally p,.quote blockquote,.quote cite,.credit{transition:none;opacity:1;transform:none}
   .bg img{transition:none}
@@ -309,6 +342,20 @@ footer{margin-left:var(--rail);padding:34px clamp(22px,5vw,64px) 86px;border-top
 
 <main id="main"></main>
 <div id="playstatus" class="sr-only" aria-live="polite"></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="dr-h"
+       aria-hidden="true" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="dh">
+    <div><b id="dr-h">Give to the Arts &amp; Business Council</b>
+      <span>Your gift helps us save the next artist building.</span></div>
+    <button class="x" id="drclose" type="button">Close</button>
+  </div>
+  <iframe id="giveframe" title="Donate to the Arts &amp; Business Council" loading="lazy"></iframe>
+  <div class="df">Form not loading?
+    <a href="https://artsandbusinesscouncil.org/donate/?appeal=fy27&amp;ch=card"
+       target="_blank" rel="noopener">Open the donate page</a>.</div>
+</aside>
 
 <div class="sheet" id="aisheet" role="dialog" aria-modal="true" aria-labelledby="aititle" hidden>
   <div class="sheet-in">
@@ -329,7 +376,7 @@ footer{margin-left:var(--rail);padding:34px clamp(22px,5vw,64px) 86px;border-top
   </select></div>
   <button class="btn ai" id="ailink" aria-haspopup="dialog" aria-expanded="false">AI disclosure</button>
   <button class="btn" id="play">Play</button>
-  <a class="btn go" href="https://artsandbusinesscouncil.org/donate/?appeal=fy27&amp;ch=card&amp;pos=float" target="_blank" rel="noopener">Give now</a>
+  <a class="btn go" data-give data-pos="float" href="https://artsandbusinesscouncil.org/donate/?appeal=fy27&amp;ch=card&amp;pos=float" target="_blank" rel="noopener">Give now</a>
 </div>
 
 <script>
@@ -514,7 +561,7 @@ ask.insertAdjacentHTML("beforeend",
   'who built it wants it to stay artist studios, and a sale like this will not wait.</p>'+
   '<p>Everything else on this road was paid for by people who gave before they could see how it '+
   'would turn out. A gift before midnight tonight lights this one.</p>'+
-  '<a class="give" href="https://artsandbusinesscouncil.org/donate/?appeal=fy27&amp;ch=card&amp;pos=end" '+
+  '<a class="give" data-give data-pos="end" href="https://artsandbusinesscouncil.org/donate/?appeal=fy27&amp;ch=card&amp;pos=end" '+
   'target="_blank" rel="noopener">Give now</a>'+
   '<div class="sig"><img src="'+A.sig+'" alt=""><span>Jim Grace, Executive Director</span></div>');
 main.appendChild(ask);
@@ -850,6 +897,47 @@ if(pickSelf) pickSelf.onclick=function(){
 addEventListener("scroll",function(){
   if(chooser && !playing && scrollY > innerHeight*0.5) chooser.classList.add("gone");
 },{passive:true});
+
+/* ---- the give tray ----
+   The donate form is served by the fundraising app, whose CSP names this host in
+   frame-ancestors, so it is allowed to be framed here and nowhere unexpected. */
+var FORM="https://abc-fundraising-web.onrender.com/donate/abc?appeal=fy27&ch=card";
+var drawer=document.getElementById("drawer"), frameEl=document.getElementById("giveframe"),
+    drClose=document.getElementById("drclose"), giveOpener=null;
+function openGive(e){
+  if(e) e.preventDefault();
+  giveOpener=document.activeElement;
+  if(playing) stop();                      /* don't auto-scroll the card behind the form */
+  if(!frameEl.getAttribute("src")){
+    var pos=(e && e.currentTarget && e.currentTarget.getAttribute("data-pos")) || "float";
+    frameEl.setAttribute("src", FORM+"&pos="+pos);
+  }
+  drawer.removeAttribute("inert");
+  drawer.setAttribute("aria-hidden","false");
+  drawer.classList.add("open");
+  document.body.classList.add("giving");
+  setTimeout(function(){ drClose.focus(); }, reduce?0:300);
+}
+function closeGive(){
+  drawer.classList.remove("open");
+  document.body.classList.remove("giving");
+  drawer.setAttribute("aria-hidden","true");
+  drawer.setAttribute("inert","");
+  if(giveOpener && giveOpener.focus) giveOpener.focus();
+}
+function wireGive(){
+  var as=document.querySelectorAll("[data-give]");
+  for(var i=0;i<as.length;i++){
+    if(as[i].__wired) continue;
+    as[i].__wired=true;
+    as[i].addEventListener("click", openGive);
+  }
+}
+wireGive();
+if(drClose) drClose.addEventListener("click", closeGive);
+addEventListener("keydown", function(e){
+  if(e.key==="Escape" && drawer.classList.contains("open")) closeGive();
+});
 
 /* ---- the disclosure ---- */
 var aiLink=document.getElementById("ailink"), aiSheet=document.getElementById("aisheet"),
